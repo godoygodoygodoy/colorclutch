@@ -47,6 +47,12 @@ java {
     withSourcesJar()
 }
 
+// Capture the archive name during configuration so the task action
+// does not access the Gradle Project model at execution time.
+def archiveBaseName = base.archivesName.get()
+
 jar {
-    from("LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } }
+    from("LICENSE") {
+        rename { licenseName -> "${licenseName}_${archiveBaseName}" }
+    }
 }
