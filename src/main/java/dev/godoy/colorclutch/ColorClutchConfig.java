@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 public final class ColorClutchConfig {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().setLenient().create();
     private static Path file;
     public static Settings current = Settings.defaults();
 
@@ -31,7 +31,10 @@ public final class ColorClutchConfig {
         try {
             Files.createDirectories(file.getParent());
             if (!Files.exists(file)) {
-                Files.writeString(file, GSON.toJson(Settings.defaults()));
+                try (var example = ColorClutchConfig.class.getResourceAsStream("/colorclutch.example.json")) {
+                    if (example != null) Files.copy(example, file);
+                    else Files.writeString(file, GSON.toJson(Settings.defaults()));
+                }
             }
             Settings loaded = GSON.fromJson(Files.readString(file), Settings.class);
             current = loaded == null ? Settings.defaults() : loaded;
