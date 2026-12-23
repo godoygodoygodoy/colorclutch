@@ -56,6 +56,7 @@ The mod creates config/colorclutch.json on the first reload. The example is src/
 - restoreDelaySeconds: how long the map remains cleared.
 - radius: horizontal half-width around each player. A value of 20 means a 41×41 area.
 - particles: enables or disables colored dust particles.
+- rouletteSound, alertSound, clearSound, restoreSound: sound-event registry IDs. Use an empty string to disable an individual effect.
 - colors: custom color names, RGB components from 0.0 to 1.0, and accepted registry IDs.
 
 The loader accepts lenient JSON with // comments, so you can annotate the live config. Keep commas and braces valid; malformed configuration falls back to defaults.
