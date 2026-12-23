@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "colorclutch",
+  "version": "${version}",
+  "name": "Color Clutch",
+  "description": "A multiplayer color-survival challenge for Minecraft.",
+  "authors": ["Godoy"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.godoy.colorclutch.ColorClutch"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
