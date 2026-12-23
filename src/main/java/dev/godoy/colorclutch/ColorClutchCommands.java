@@ -11,7 +11,7 @@ public final class ColorClutchCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("colorclutch")
-            .requires(source -> source.hasPermission(2))
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(Commands.literal("start").executes(ctx -> {
                 ColorClutchManager.start(ctx.getSource().getServer());
                 ctx.getSource().sendSuccess(() -> Component.literal("Color Clutch: ciclo iniciado."), true);
