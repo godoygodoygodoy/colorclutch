@@ -2,6 +2,9 @@ package dev.godoy.colorclutch;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.world.BossEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -86,9 +88,9 @@ public final class ColorClutchManager {
                     player.displayClientMessage(Component.literal("✦ " + selectedColor + "  •  " + remaining + "s")
                             .withStyle(style -> style.withColor(color)), true);
                     if (remaining <= 3) {
-                        player.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.MASTER, 0.8f, 1.0f + (3 - remaining) * 0.18f);
+                        playConfiguredSound(player, ColorClutchConfig.current.alertSound, 0.8f, 1.0f + (3 - remaining) * 0.18f);
                     } else {
-                        player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.MASTER, 0.25f, 0.8f + (phaseTicks % 4) * 0.12f);
+                        playConfiguredSound(player, ColorClutchConfig.current.rouletteSound, 0.25f, 0.8f + (phaseTicks % 4) * 0.12f);
                     }
                     emitColorParticle(player, selectedColor);
                 }
@@ -101,7 +103,7 @@ public final class ColorClutchManager {
                 bossBar.setProgress(1.0f);
                 broadcast(server, "CLUTCH! Apenas blocos " + selectedColor + " permaneceram.");
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    player.playNotifySound(SoundEvents.GENERIC_EXPLODE.value(), SoundSource.MASTER, 0.7f, 1.25f);
+                    playConfiguredSound(player, ColorClutchConfig.current.clearSound, 0.7f, 1.25f);
                 }
             }
         } else if (phase == Phase.CLEARED
@@ -112,7 +114,7 @@ public final class ColorClutchManager {
             phaseTicks = 0;
             broadcast(server, "Mapa restaurado. Prepare-se para a próxima cor.");
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP.value(), SoundSource.MASTER, 0.8f, 1.0f);
+                playConfiguredSound(player, ColorClutchConfig.current.restoreSound, 0.8f, 1.0f);
             }
             if (running) ticksToNextRound = ColorClutchConfig.current.intervalSeconds * 20;
         }
@@ -178,6 +180,16 @@ public final class ColorClutchManager {
             }
         }
         removedBlocks.clear();
+    }
+
+    private static void playConfiguredSound(ServerPlayer player, String soundId, float volume, float pitch) {
+        if (soundId == null || soundId.isBlank()) return;
+        try {
+            SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(soundId));
+            if (sound != null) player.playNotifySound(sound, SoundSource.MASTER, volume, pitch);
+        } catch (RuntimeException exception) {
+            ColorClutch.LOGGER.warn("Invalid sound identifier in config: {}", soundId);
+        }
     }
 
     private static void hideBossBar() {
