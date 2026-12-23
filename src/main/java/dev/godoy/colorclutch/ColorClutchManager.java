@@ -170,6 +170,9 @@ public final class ColorClutchManager {
             int minZ = center.getZ() - radius;
             int maxZ = center.getZ() + radius;
 
+            // First snapshot every block before changing the world. Removing the
+            // first Nether portal block can make Minecraft update and erase its
+            // neighboring portal blocks, so saving while deleting loses data.
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     for (int y = level.getMinY(); y < level.getMaxY(); y++) {
@@ -185,9 +188,16 @@ public final class ColorClutchManager {
                         CompoundTag blockEntityData = blockEntity == null ? null
                                 : blockEntity.saveWithFullMetadata(level.registryAccess());
                         levelSnapshots.put(key, new SavedBlock(state, blockEntityData));
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
                     }
                 }
+            }
+        }
+
+        // Only after all snapshots exist do we remove the unsafe blocks.
+        for (Map.Entry<ServerLevel, Map<Long, SavedBlock>> dimension : removedBlocks.entrySet()) {
+            ServerLevel level = dimension.getKey();
+            for (Map.Entry<Long, SavedBlock> entry : dimension.getValue().entrySet()) {
+                level.setBlock(BlockPos.of(entry.getKey()), Blocks.AIR.defaultBlockState(), 3);
             }
         }
     }
@@ -195,18 +205,28 @@ public final class ColorClutchManager {
     public static void restoreAll(MinecraftServer server) {
         for (Map.Entry<ServerLevel, Map<Long, SavedBlock>> dimension : removedBlocks.entrySet()) {
             ServerLevel level = dimension.getKey();
+            // Restore the frame and all ordinary blocks first. Nether portal
+            // blocks are restored last, after their obsidian frame is present.
             for (Map.Entry<Long, SavedBlock> entry : dimension.getValue().entrySet()) {
-                BlockPos pos = BlockPos.of(entry.getKey());
-                SavedBlock saved = entry.getValue();
-                level.setBlock(pos, saved.state(), 3);
-                if (saved.blockEntityData() != null) {
-                    BlockEntity restored = BlockEntity.loadStatic(pos, saved.state(),
-                            saved.blockEntityData(), level.registryAccess());
-                    if (restored != null) level.getChunkAt(pos).setBlockEntity(restored);
-                }
+                if (entry.getValue().state().is(Blocks.NETHER_PORTAL)) continue;
+                restoreBlock(level, entry.getKey(), entry.getValue());
+            }
+            for (Map.Entry<Long, SavedBlock> entry : dimension.getValue().entrySet()) {
+                if (!entry.getValue().state().is(Blocks.NETHER_PORTAL)) continue;
+                restoreBlock(level, entry.getKey(), entry.getValue());
             }
         }
         removedBlocks.clear();
+    }
+
+    private static void restoreBlock(ServerLevel level, long packedPos, SavedBlock saved) {
+        BlockPos pos = BlockPos.of(packedPos);
+        level.setBlock(pos, saved.state(), 3);
+        if (saved.blockEntityData() != null) {
+            BlockEntity restored = BlockEntity.loadStatic(pos, saved.state(),
+                    saved.blockEntityData(), level.registryAccess());
+            if (restored != null) level.getChunkAt(pos).setBlockEntity(restored);
+        }
     }
 
     private static void playConfiguredSound(ServerPlayer player, String soundId, float volume, float pitch) {
