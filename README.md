@@ -58,7 +58,7 @@ The mod creates config/colorclutch.json on the first reload. The example is src/
 - particles: enables or disables colored dust particles.
 - colors: custom color names, RGB components from 0.0 to 1.0, and accepted registry IDs.
 
-Standard JSON does not support comments. The example and this section document each setting; keep the live config valid JSON.
+The loader accepts lenient JSON with // comments, so you can annotate the live config. Keep commas and braces valid; malformed configuration falls back to defaults.
 
 ## Safety and performance notes
 
