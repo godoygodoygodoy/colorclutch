@@ -1,9 +1,17 @@
 {
+  // Tempo entre o fim de uma rodada e o início da próxima.
   "intervalSeconds": 60,
+  // Contagem regressiva antes de remover os blocos.
   "countdownSeconds": 10,
+  // Segundos até o mapa ser restaurado após a remoção.
   "restoreDelaySeconds": 6,
+  // Metade da largura da área ao redor de cada jogador.
+  // 20 significa uma área de 41 x 41 blocos.
   "radius": 20,
+  // Ativa partículas de poeira na cor sorteada.
   "particles": true,
+  // Adicione cores personalizadas. RGB usa valores de 0.0 a 1.0.
+  // Os IDs devem existir no registro de blocos do Minecraft/modpack.
   "colors": {
     "Verde": {
       "red": 0.18,
@@ -40,6 +48,18 @@
         "minecraft:lapis_block",
         "minecraft:blue_ice",
         "minecraft:prismarine"
+      ]
+    },
+    "Amarelo": {
+      "red": 1.0,
+      "green": 0.82,
+      "blue": 0.12,
+      "blocks": [
+        "minecraft:yellow_wool",
+        "minecraft:yellow_concrete",
+        "minecraft:gold_block",
+        "minecraft:hay_block",
+        "minecraft:raw_gold_block"
       ]
     }
   }
