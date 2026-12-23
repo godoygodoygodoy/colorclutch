@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.world.BossEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -71,7 +70,7 @@ public final class ColorClutchManager {
                     ticksToNextRound = 20 * 10;
                     return;
                 }
-                beginCountdown(server, colors.get(server.overworld().random.nextInt(colors.size())));
+                beginCountdown(server, colors.get(server.overworld().getRandom().nextInt(colors.size())));
             }
             return;
         }
@@ -85,7 +84,7 @@ public final class ColorClutchManager {
                 int color = rgbColor(selectedColor);
                 bossBar.setName(Component.literal("Color Clutch • " + selectedColor + " • " + remaining + "s"));
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    player.displayClientMessage(Component.literal("✦ " + selectedColor + "  •  " + remaining + "s")
+                    player.sendSystemMessage(Component.literal("✦ " + selectedColor + "  •  " + remaining + "s")
                             .withStyle(style -> style.withColor(color)), true);
                     if (remaining <= 3) {
                         playConfiguredSound(player, ColorClutchConfig.current.alertSound, 0.8f, 1.0f + (3 - remaining) * 0.18f);
@@ -135,7 +134,7 @@ public final class ColorClutchManager {
         restoreAll(server);
         int radius = ColorClutchConfig.current.radius;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            ServerLevel level = player.serverLevel();
+            ServerLevel level = player.level();
             Map<Long, SavedBlock> levelSnapshots = removedBlocks.computeIfAbsent(level, ignored -> new LinkedHashMap<>());
             BlockPos center = player.blockPosition();
             int minX = center.getX() - radius;
@@ -186,7 +185,7 @@ public final class ColorClutchManager {
         if (soundId == null || soundId.isBlank()) return;
         try {
             SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(soundId));
-            if (sound != null) player.playNotifySound(sound, SoundSource.MASTER, volume, pitch);
+            if (sound != null) player.playSound(sound, volume, pitch);
         } catch (RuntimeException exception) {
             ColorClutch.LOGGER.warn("Invalid sound identifier in config: {}", soundId);
         }
