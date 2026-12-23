@@ -1,0 +1,196 @@
+package dev.godoy.colorclutch;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.nbt.CompoundTag;
+import org.joml.Vector3f;
+
+import java.util.*;
+
+public final class ColorClutchManager {
+    private enum Phase { IDLE, COUNTDOWN, CLEARED }
+
+    private record SavedBlock(BlockState state, CompoundTag blockEntityData) {}
+
+    private static Phase phase = Phase.IDLE;
+    private static boolean running;
+    private static int ticksToNextRound;
+    private static int phaseTicks;
+    private static String selectedColor;
+    private static final Map<ServerLevel, Map<Long, SavedBlock>> removedBlocks = new LinkedHashMap<>();
+
+    private ColorClutchManager() {}
+
+    public static void start(MinecraftServer server) {
+        ColorClutchConfig.reload(server);
+        restoreAll(server);
+        running = true;
+        phase = Phase.IDLE;
+        ticksToNextRound = ColorClutchConfig.current.intervalSeconds * 20;
+        broadcast(server, "Color Clutch iniciado. Próxima rodada em "
+                + ColorClutchConfig.current.intervalSeconds + " segundos.");
+    }
+
+    public static void stop(MinecraftServer server) {
+        running = false;
+        phase = Phase.IDLE;
+        ticksToNextRound = 0;
+        restoreAll(server);
+        broadcast(server, "Color Clutch encerrado. O mapa foi restaurado.");
+    }
+
+    public static void force(MinecraftServer server, String color) {
+        restoreAll(server);
+        running = false;
+        beginCountdown(server, color);
+    }
+
+    public static void tick(MinecraftServer server) {
+        if (phase == Phase.IDLE) {
+            if (!running) return;
+            if (--ticksToNextRound <= 0) {
+                List<String> colors = ColorClutchConfig.current.colorNames();
+                if (colors.isEmpty()) {
+                    broadcast(server, "Color Clutch: nenhuma cor configurada.");
+                    ticksToNextRound = 20 * 10;
+                    return;
+                }
+                beginCountdown(server, colors.get(server.overworld().random.nextInt(colors.size())));
+            }
+            return;
+        }
+
+        phaseTicks++;
+        if (phase == Phase.COUNTDOWN) {
+            int remaining = Math.max(0, (ColorClutchConfig.current.countdownSeconds * 20 - phaseTicks) / 20);
+            if (phaseTicks % 20 == 0 || phaseTicks == 1) {
+                int color = rgbColor(selectedColor);
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    player.displayClientMessage(Component.literal("✦ " + selectedColor + "  •  " + remaining + "s")
+                            .withStyle(style -> style.withColor(color)), true);
+                    if (remaining <= 3) {
+                        player.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.MASTER, 0.8f, 1.0f + (3 - remaining) * 0.18f);
+                    } else {
+                        player.playNotifySound(SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.MASTER, 0.25f, 0.8f + (phaseTicks % 4) * 0.12f);
+                    }
+                    emitColorParticle(player, selectedColor);
+                }
+            }
+            if (phaseTicks >= ColorClutchConfig.current.countdownSeconds * 20) {
+                clearUnsafeBlocks(server);
+                phase = Phase.CLEARED;
+                phaseTicks = 0;
+                broadcast(server, "CLUTCH! Apenas blocos " + selectedColor + " permaneceram.");
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    player.playNotifySound(SoundEvents.GENERIC_EXPLODE.value(), SoundSource.MASTER, 0.7f, 1.25f);
+                }
+            }
+        } else if (phase == Phase.CLEARED
+                && phaseTicks >= ColorClutchConfig.current.restoreDelaySeconds * 20) {
+            restoreAll(server);
+            phase = Phase.IDLE;
+            phaseTicks = 0;
+            broadcast(server, "Mapa restaurado. Prepare-se para a próxima cor.");
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP.value(), SoundSource.MASTER, 0.8f, 1.0f);
+            }
+            if (running) ticksToNextRound = ColorClutchConfig.current.intervalSeconds * 20;
+        }
+    }
+
+    private static void beginCountdown(MinecraftServer server, String color) {
+        selectedColor = color;
+        phase = Phase.COUNTDOWN;
+        phaseTicks = 0;
+        broadcast(server, "A próxima cor é... prepare-se!");
+    }
+
+    private static void clearUnsafeBlocks(MinecraftServer server) {
+        restoreAll(server);
+        int radius = ColorClutchConfig.current.radius;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ServerLevel level = player.serverLevel();
+            Map<Long, SavedBlock> levelSnapshots = removedBlocks.computeIfAbsent(level, ignored -> new LinkedHashMap<>());
+            BlockPos center = player.blockPosition();
+            int minX = center.getX() - radius;
+            int maxX = center.getX() + radius;
+            int minZ = center.getZ() - radius;
+            int maxZ = center.getZ() + radius;
+
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    for (int y = level.getMinY(); y < level.getMaxY(); y++) {
+                        BlockPos pos = new BlockPos(x, y, z);
+                        if (!level.hasChunkAt(pos)) continue;
+                        long key = pos.asLong();
+                        if (levelSnapshots.containsKey(key)) continue;
+
+                        BlockState state = level.getBlockState(pos);
+                        if (state.isAir() || ColorClutchConfig.current.accepts(selectedColor, state.getBlock())) continue;
+
+                        BlockEntity blockEntity = level.getBlockEntity(pos);
+                        CompoundTag blockEntityData = blockEntity == null ? null
+                                : blockEntity.saveWithFullMetadata(level.registryAccess());
+                        levelSnapshots.put(key, new SavedBlock(state, blockEntityData));
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+    }
+
+    public static void restoreAll(MinecraftServer server) {
+        for (Map.Entry<ServerLevel, Map<Long, SavedBlock>> dimension : removedBlocks.entrySet()) {
+            ServerLevel level = dimension.getKey();
+            for (Map.Entry<Long, SavedBlock> entry : dimension.getValue().entrySet()) {
+                BlockPos pos = BlockPos.of(entry.getKey());
+                SavedBlock saved = entry.getValue();
+                level.setBlock(pos, saved.state(), 3);
+                if (saved.blockEntityData() != null) {
+                    BlockEntity blockEntity = level.getBlockEntity(pos);
+                    if (blockEntity != null) {
+                        blockEntity.loadWithComponents(saved.blockEntityData(), level.registryAccess());
+                        blockEntity.setChanged();
+                    }
+                }
+            }
+        }
+        removedBlocks.clear();
+    }
+
+    public static void restoreAll(MinecraftServer server, boolean ignored) {
+        restoreAll(server);
+    }
+
+    private static void broadcast(MinecraftServer server, String message) {
+        server.getPlayerList().broadcastSystemMessage(Component.literal("[Color Clutch] " + message), false);
+    }
+
+    private static int rgbColor(String color) {
+        ColorClutchConfig.ColorRule rule = ColorClutchConfig.current.colors.get(color);
+        if (rule == null) return 0xFFFFFF;
+        int r = Math.max(0, Math.min(255, Math.round(rule.red * 255)));
+        int g = Math.max(0, Math.min(255, Math.round(rule.green * 255)));
+        int b = Math.max(0, Math.min(255, Math.round(rule.blue * 255)));
+        return (r << 16) | (g << 8) | b;
+    }
+
+    private static void emitColorParticle(ServerPlayer player, String color) {
+        if (!ColorClutchConfig.current.particles) return;
+        ColorClutchConfig.ColorRule rule = ColorClutchConfig.current.colors.get(color);
+        if (rule == null) return;
+        DustParticleOptions dust = new DustParticleOptions(
+                new Vector3f(rule.red, rule.green, rule.blue), 1.0f);
+        player.serverLevel().sendParticles(dust, player.getX(), player.getY() + 1.0,
+                player.getZ(), 5, 0.45, 0.55, 0.45, 0.02);
+    }
+}
