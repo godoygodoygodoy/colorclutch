@@ -225,7 +225,10 @@ public final class ColorClutchManager {
     }
 
     private static void broadcast(MinecraftServer server, String message) {
-        server.getPlayerList().broadcastSystemMessage(Component.literal("[Color Clutch] " + message), false);
+        Component notice = Component.literal("[Color Clutch] " + message);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            player.sendSystemMessage(notice, true);
+        }
     }
 
     private static int rgbColor(String color) {
