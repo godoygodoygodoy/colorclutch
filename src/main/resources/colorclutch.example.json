@@ -10,6 +10,11 @@
   "radius": 20,
   // Ativa partículas de poeira na cor sorteada.
   "particles": true,
+  // IDs de sons do registro. Use uma string vazia para desativar um efeito.
+  "rouletteSound": "minecraft:ui_button_click",
+  "alertSound": "minecraft:block.note_block.hat",
+  "clearSound": "minecraft:entity.generic.explode",
+  "restoreSound": "minecraft:entity.experience_orb.pickup",
   // Adicione cores personalizadas. RGB usa valores de 0.0 a 1.0.
   // Os IDs devem existir no registro de blocos do Minecraft/modpack.
   "colors": {
