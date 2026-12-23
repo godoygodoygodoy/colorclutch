@@ -6,6 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.world.BossEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Blocks;
@@ -27,6 +29,8 @@ public final class ColorClutchManager {
     private static int phaseTicks;
     private static String selectedColor;
     private static final Map<ServerLevel, Map<Long, SavedBlock>> removedBlocks = new LinkedHashMap<>();
+    private static final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(),
+            Component.literal("Color Clutch"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
 
     private ColorClutchManager() {}
 
@@ -45,6 +49,7 @@ public final class ColorClutchManager {
         phase = Phase.IDLE;
         ticksToNextRound = 0;
         restoreAll(server);
+        hideBossBar();
         broadcast(server, "Color Clutch encerrado. O mapa foi restaurado.");
     }
 
@@ -72,8 +77,11 @@ public final class ColorClutchManager {
         phaseTicks++;
         if (phase == Phase.COUNTDOWN) {
             int remaining = Math.max(0, (ColorClutchConfig.current.countdownSeconds * 20 - phaseTicks) / 20);
+            int totalCountdownTicks = ColorClutchConfig.current.countdownSeconds * 20;
+            bossBar.setProgress(Math.max(0.0f, 1.0f - (float) phaseTicks / totalCountdownTicks));
             if (phaseTicks % 20 == 0 || phaseTicks == 1) {
                 int color = rgbColor(selectedColor);
+                bossBar.setName(Component.literal("Color Clutch • " + selectedColor + " • " + remaining + "s"));
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                     player.displayClientMessage(Component.literal("✦ " + selectedColor + "  •  " + remaining + "s")
                             .withStyle(style -> style.withColor(color)), true);
@@ -89,6 +97,8 @@ public final class ColorClutchManager {
                 clearUnsafeBlocks(server);
                 phase = Phase.CLEARED;
                 phaseTicks = 0;
+                bossBar.setName(Component.literal("CLUTCH! • " + selectedColor));
+                bossBar.setProgress(1.0f);
                 broadcast(server, "CLUTCH! Apenas blocos " + selectedColor + " permaneceram.");
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                     player.playNotifySound(SoundEvents.GENERIC_EXPLODE.value(), SoundSource.MASTER, 0.7f, 1.25f);
@@ -97,6 +107,7 @@ public final class ColorClutchManager {
         } else if (phase == Phase.CLEARED
                 && phaseTicks >= ColorClutchConfig.current.restoreDelaySeconds * 20) {
             restoreAll(server);
+            hideBossBar();
             phase = Phase.IDLE;
             phaseTicks = 0;
             broadcast(server, "Mapa restaurado. Prepare-se para a próxima cor.");
@@ -111,6 +122,10 @@ public final class ColorClutchManager {
         selectedColor = color;
         phase = Phase.COUNTDOWN;
         phaseTicks = 0;
+        bossBar.setName(Component.literal("Color Clutch • " + color));
+        bossBar.setProgress(1.0f);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) bossBar.addPlayer(player);
+        bossBar.setVisible(true);
         broadcast(server, "A próxima cor é... prepare-se!");
     }
 
@@ -156,19 +171,18 @@ public final class ColorClutchManager {
                 SavedBlock saved = entry.getValue();
                 level.setBlock(pos, saved.state(), 3);
                 if (saved.blockEntityData() != null) {
-                    BlockEntity blockEntity = level.getBlockEntity(pos);
-                    if (blockEntity != null) {
-                        blockEntity.loadWithComponents(saved.blockEntityData(), level.registryAccess());
-                        blockEntity.setChanged();
-                    }
+                    BlockEntity restored = BlockEntity.loadStatic(pos, saved.state(),
+                            saved.blockEntityData(), level.registryAccess());
+                    if (restored != null) level.getChunkAt(pos).setBlockEntity(restored);
                 }
             }
         }
         removedBlocks.clear();
     }
 
-    public static void restoreAll(MinecraftServer server, boolean ignored) {
-        restoreAll(server);
+    private static void hideBossBar() {
+        bossBar.setVisible(false);
+        bossBar.removeAllPlayers();
     }
 
     private static void broadcast(MinecraftServer server, String message) {
