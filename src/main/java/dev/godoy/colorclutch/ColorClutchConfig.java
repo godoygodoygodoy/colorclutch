@@ -146,7 +146,15 @@ public final class ColorClutchConfig {
             if (particleCount <= 0) particleCount = defaults.particleCount;
             if (colors == null) colors = new LinkedHashMap<>();
             for (Map.Entry<String, ColorRule> entry : defaults.colors.entrySet()) {
-                colors.putIfAbsent(entry.getKey(), entry.getValue());
+                ColorRule existing = colors.get(entry.getKey());
+                if (existing == null) {
+                    colors.put(entry.getKey(), entry.getValue());
+                } else {
+                    if (existing.blocks == null) existing.blocks = new ArrayList<>();
+                    for (String blockId : entry.getValue().blocks) {
+                        if (!existing.blocks.contains(blockId)) existing.blocks.add(blockId);
+                    }
+                }
             }
         }
 
