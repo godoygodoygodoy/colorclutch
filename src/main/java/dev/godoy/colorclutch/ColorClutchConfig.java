@@ -184,7 +184,9 @@ public final class ColorClutchConfig {
             addDyeFamily(s, "Amarelo", "yellow");
             addDyeFamily(s, "Verde", "lime");
             addDyeFamily(s, "Verde", "green");
+            addDyeFamily(s, "Ciano", "cyan");
             addDyeFamily(s, "Turquesa", "cyan");
+            addDyeFamily(s, "Azul", "blue");
             addDyeFamily(s, "Azul Bebê", "light_blue");
             addDyeFamily(s, "Azul Escuro", "blue");
             addDyeFamily(s, "Roxo", "purple");
