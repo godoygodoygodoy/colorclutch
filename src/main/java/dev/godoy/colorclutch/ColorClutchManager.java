@@ -214,7 +214,7 @@ public final class ColorClutchManager {
         ColorClutchConfig.ColorRule rule = ColorClutchConfig.current.colors.get(color);
         if (rule == null) return;
         DustParticleOptions dust = new DustParticleOptions(rgbColor(color), 1.0f);
-        player.serverLevel().sendParticles(dust, player.getX(), player.getY() + 1.0,
+        player.level().sendParticles(dust, player.getX(), player.getY() + 1.0,
                 player.getZ(), 5, 0.45, 0.55, 0.45, 0.02);
     }
 }
