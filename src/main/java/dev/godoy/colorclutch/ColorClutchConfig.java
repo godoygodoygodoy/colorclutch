@@ -172,6 +172,25 @@ public final class ColorClutchConfig {
                     "warped_slab", "warped_stairs", "warped_roots", "water"));
             
             // Famílias completas de blocos coloridos e materiais com tons semelhantes.
+            // Todos os blocos da paleta de tintas: lã, carpete, concreto, terracota,
+            // vidro, vidro colorido, velas, bandeiras, camas e caixas de shulker.
+            addDyeFamily(s, "Branco", "white");
+            addDyeFamily(s, "Cinza", "light_gray");
+            addDyeFamily(s, "Cinza", "gray");
+            addDyeFamily(s, "Preto", "black");
+            addDyeFamily(s, "Marrom", "brown");
+            addDyeFamily(s, "Vermelho", "red");
+            addDyeFamily(s, "Laranja", "orange");
+            addDyeFamily(s, "Amarelo", "yellow");
+            addDyeFamily(s, "Verde", "lime");
+            addDyeFamily(s, "Verde", "green");
+            addDyeFamily(s, "Turquesa", "cyan");
+            addDyeFamily(s, "Azul Bebê", "light_blue");
+            addDyeFamily(s, "Azul Escuro", "blue");
+            addDyeFamily(s, "Roxo", "purple");
+            addDyeFamily(s, "Magenta", "magenta");
+            addDyeFamily(s, "Rosa", "pink");
+            addDyeFamily(s, "Coral", "pink");
             add(s, "Verde", "lime_stained_glass_pane", "lime_carpet", "lime_glazed_terracotta",
                     "green_glazed_terracotta", "mossy_cobblestone", "mossy_cobblestone_slab",
                     "mossy_cobblestone_stairs", "mossy_cobblestone_wall", "mossy_stone_bricks",
@@ -261,6 +280,14 @@ public final class ColorClutchConfig {
                 String id = path.startsWith("minecraft:") ? path : "minecraft:" + path.trim();
                 if (!rule.blocks.contains(id)) rule.blocks.add(id);
             }
+        }
+
+        private static void addDyeFamily(Settings settings, String color, String dye) {
+            add(settings, color,
+                    dye + "_wool", dye + "_carpet", dye + "_concrete", dye + "_terracotta",
+                    dye + "_glazed_terracotta", dye + "_stained_glass",
+                    dye + "_stained_glass_pane", dye + "_candle", dye + "_banner",
+                    dye + "_wall_banner", dye + "_bed", dye + "_shulker_box");
         }
 
         private static ColorRule rule(float r, float g, float b, String... paths) {
