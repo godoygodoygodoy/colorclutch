@@ -221,7 +221,9 @@ public final class ColorClutchManager {
 
     private static void restoreBlock(ServerLevel level, long packedPos, SavedBlock saved) {
         BlockPos pos = BlockPos.of(packedPos);
-        level.setBlock(pos, saved.state(), 3);
+        // Portal states are installed without neighbor updates: otherwise the
+        // first restored portal cell can be invalidated before its neighbors exist.
+        level.setBlock(pos, saved.state(), saved.state().is(Blocks.NETHER_PORTAL) ? 2 : 3);
         if (saved.blockEntityData() != null) {
             BlockEntity restored = BlockEntity.loadStatic(pos, saved.state(),
                     saved.blockEntityData(), level.registryAccess());
