@@ -52,6 +52,10 @@ public final class ColorClutchConfig {
         public int restoreDelaySeconds = 6;
         public int radius = 20;
         public boolean particles = true;
+        public String rouletteSound = "minecraft:ui_button_click";
+        public String alertSound = "minecraft:block.note_block.hat";
+        public String clearSound = "minecraft:entity.generic.explode";
+        public String restoreSound = "minecraft:entity.experience_orb.pickup";
         public Map<String, ColorRule> colors = new LinkedHashMap<>();
 
         static Settings defaults() {
