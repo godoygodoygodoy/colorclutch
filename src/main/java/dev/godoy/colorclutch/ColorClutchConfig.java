@@ -265,6 +265,18 @@ public final class ColorClutchConfig {
             add(s, "Coral", "coral_block", "dead_brain_coral_block", "brain_coral_block",
                     "brain_coral_fan", "fire_coral_block", "fire_coral_fan", "horn_coral_block",
                     "horn_coral_fan", "red_sand", "red_sandstone", "pink_petals");
+            // Blocos e texturas introduzidos na linha 26.3.
+            add(s, "Bege", "poplar_planks", "poplar_log", "stripped_poplar_log",
+                    "poplar_door", "poplar_trapdoor", "poplar_shelf", "poplar_sign",
+                    "poplar_hanging_sign", "poplar_sapling", "straw_bed");
+            add(s, "Laranja", "orange_poplar_leaves");
+            add(s, "Amarelo", "yellow_poplar_leaves", "straw_bed");
+            add(s, "Vermelho", "red_poplar_leaves", "red_shrub");
+            add(s, "Coral", "red_shrub");
+            add(s, "Preto", "black_cushion");
+            add(s, "Azul", "blue_cushion");
+            add(s, "Marrom", "brown_cushion");
+            add(s, "Ciano", "cyan_cushion");
             add(s, "Turquesa", "warped_nylium", "warped_fungus", "warped_roots",
                     "warped_stem", "stripped_warped_stem", "warped_hyphae", "stripped_warped_hyphae",
                     "warped_fence", "warped_fence_gate", "warped_door", "warped_trapdoor",
