@@ -137,11 +137,11 @@ public final class ColorClutchManager {
 
     private static BossEvent.BossBarColor bossBarColor(String color) {
         String normalized = color.toLowerCase(Locale.ROOT);
-        if (normalized.contains("vermelho")) return BossEvent.BossBarColor.RED;
+        if (normalized.contains("vermelho") || normalized.contains("coral")) return BossEvent.BossBarColor.RED;
         if (normalized.contains("verde")) return BossEvent.BossBarColor.GREEN;
-        if (normalized.contains("azul") || normalized.contains("ciano")) return BossEvent.BossBarColor.BLUE;
-        if (normalized.contains("amarelo") || normalized.contains("laranja")) return BossEvent.BossBarColor.YELLOW;
-        if (normalized.contains("rosa")) return BossEvent.BossBarColor.PINK;
+        if (normalized.contains("azul") || normalized.contains("ciano") || normalized.contains("turquesa")) return BossEvent.BossBarColor.BLUE;
+        if (normalized.contains("amarelo") || normalized.contains("laranja") || normalized.contains("bege")) return BossEvent.BossBarColor.YELLOW;
+        if (normalized.contains("rosa") || normalized.contains("magenta")) return BossEvent.BossBarColor.PINK;
         if (normalized.contains("roxo")) return BossEvent.BossBarColor.PURPLE;
         return BossEvent.BossBarColor.WHITE;
     }
