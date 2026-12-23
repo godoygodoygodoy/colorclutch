@@ -133,7 +133,134 @@ public final class ColorClutchConfig {
                     "purple_stained_glass_pane", "purple_carpet", "purpur_block", "purpur_pillar",
                     "amethyst_block", "budding_amethyst", "amethyst_cluster", "chorus_plant",
                     "chorus_flower", "end_rod", "magenta_wool", "magenta_concrete"));
+
+            // Cores adicionais: tons claros/escuros e cores intermediárias.
+            s.colors.put("Bege", rule(0.82f, 0.73f, 0.52f,
+                    "sand", "sandstone", "smooth_sandstone", "cut_sandstone", "chiseled_sandstone",
+                    "birch_planks", "birch_log", "birch_wood", "stripped_birch_log", "stripped_birch_wood",
+                    "bone_block", "end_stone", "end_stone_bricks", "dried_kelp_block", "scaffolding",
+                    "dead_tube_coral_block", "dead_brain_coral_block", "dead_bubble_coral_block",
+                    "dead_fire_coral_block", "dead_horn_coral_block", "ochre_froglight"));
+            s.colors.put("Azul Bebê", rule(0.42f, 0.72f, 0.98f,
+                    "light_blue_wool", "light_blue_concrete", "light_blue_terracotta",
+                    "light_blue_stained_glass", "light_blue_stained_glass_pane", "light_blue_carpet",
+                    "ice", "packed_ice", "blue_ice", "tube_coral_block", "tube_coral",
+                    "soul_fire", "soul_torch", "soul_lantern"));
+            s.colors.put("Azul Escuro", rule(0.06f, 0.12f, 0.42f,
+                    "blue_wool", "blue_concrete", "blue_terracotta", "blue_stained_glass",
+                    "blue_stained_glass_pane", "blue_carpet", "lapis_block", "lapis_ore",
+                    "deepslate_lapis_ore", "prismarine", "warped_wart_block", "warped_stem",
+                    "stripped_warped_stem", "warped_hyphae", "stripped_warped_hyphae",
+                    "dark_prismarine", "conduit", "diamond_ore", "deepslate_diamond_ore"));
+            s.colors.put("Magenta", rule(0.82f, 0.18f, 0.78f,
+                    "magenta_wool", "magenta_concrete", "magenta_terracotta",
+                    "magenta_stained_glass", "magenta_stained_glass_pane", "magenta_carpet",
+                    "allium", "lilac", "purple_glazed_terracotta", "magenta_glazed_terracotta"));
+            s.colors.put("Coral", rule(1.0f, 0.36f, 0.32f,
+                    "fire_coral_block", "fire_coral", "fire_coral_fan", "brain_coral_block",
+                    "brain_coral", "brain_coral_fan", "horn_coral_block", "horn_coral",
+                    "horn_coral_fan", "pink_wool", "pink_concrete", "orange_wool",
+                    "orange_concrete", "terracotta", "red_sand", "red_sandstone",
+                    "cut_red_sandstone", "smooth_red_sandstone"));
+            s.colors.put("Turquesa", rule(0.12f, 0.72f, 0.68f,
+                    "prismarine", "prismarine_bricks", "dark_prismarine", "sea_lantern",
+                    "oxidized_copper", "waxed_oxidized_copper", "waxed_oxidized_copper_block",
+                    "cyan_wool", "cyan_concrete", "cyan_terracotta", "cyan_stained_glass",
+                    "cyan_stained_glass_pane", "cyan_carpet", "warped_planks", "warped_door",
+                    "warped_trapdoor", "warped_fence", "warped_fence_gate", "warped_sign",
+                    "warped_hanging_sign", "warped_button", "warped_pressure_plate",
+                    "warped_slab", "warped_stairs", "warped_roots", "water"));
+            
+            // Famílias completas de blocos coloridos e materiais com tons semelhantes.
+            add(s, "Verde", "lime_stained_glass_pane", "lime_carpet", "lime_glazed_terracotta",
+                    "green_glazed_terracotta", "mossy_cobblestone", "mossy_cobblestone_slab",
+                    "mossy_cobblestone_stairs", "mossy_cobblestone_wall", "mossy_stone_bricks",
+                    "mossy_stone_brick_slab", "mossy_stone_brick_stairs", "mossy_stone_brick_wall",
+                    "vine", "glow_lichen", "big_dripleaf", "small_dripleaf", "azalea", "flowering_azalea",
+                    "spruce_leaves", "jungle_leaves", "dark_oak_leaves", "mangrove_leaves");
+            add(s, "Vermelho", "red_glazed_terracotta", "red_sand", "red_sandstone",
+                    "cut_red_sandstone", "smooth_red_sandstone", "crimson_stem", "stripped_crimson_stem",
+                    "crimson_hyphae", "stripped_crimson_hyphae", "crimson_nylium", "shroomlight",
+                    "red_mushroom_block", "poppy", "rose_bush", "red_tulip", "beetroot", "sweet_berries");
+            add(s, "Azul", "blue_glazed_terracotta", "blue_orchid", "cornflower", "lapis_ore",
+                    "deepslate_lapis_ore", "soul_soil", "soul_sand", "soul_fire", "soul_torch",
+                    "soul_lantern", "soul_campfire", "blue_ice", "tube_coral_block", "tube_coral");
+            add(s, "Amarelo", "yellow_glazed_terracotta", "horn_coral_block", "horn_coral",
+                    "horn_coral_fan", "dead_bush", "hay_block", "ochre_froglight", "bee_nest",
+                    "honeycomb_block", "honey_block", "birch_sapling", "dandelion", "sunflower");
+            add(s, "Branco", "white_glazed_terracotta", "white_tulip", "oxeye_daisy", "azure_bluet",
+                    "lily_of_the_valley", "white_banner", "white_candle", "white_bed",
+                    "white_shulker_box", "white_glazed_terracotta", "target");
+            add(s, "Ciano", "cyan_glazed_terracotta", "cyan_candle", "cyan_banner",
+                    "cyan_bed", "cyan_shulker_box", "lightning_rod", "prismarine_slab",
+                    "prismarine_stairs", "prismarine_wall", "prismarine_brick_slab",
+                    "prismarine_brick_stairs", "dark_prismarine_slab", "dark_prismarine_stairs");
+            add(s, "Rosa", "pink_glazed_terracotta", "pink_candle", "pink_banner", "pink_bed",
+                    "pink_shulker_box", "pink_petals", "pink_tulip", "cherry_sapling",
+                    "cherry_leaves", "cherry_log", "stripped_cherry_log", "cherry_wood",
+                    "stripped_cherry_wood", "cherry_planks", "cherry_slab", "cherry_stairs");
+            add(s, "Marrom", "brown_glazed_terracotta", "brown_candle", "brown_banner",
+                    "brown_bed", "brown_shulker_box", "spruce_sapling", "jungle_sapling",
+                    "dark_oak_sapling", "mangrove_roots", "muddy_mangrove_roots", "brown_mushroom",
+                    "spruce_leaves", "stripped_oak_log", "stripped_spruce_log", "stripped_jungle_log",
+                    "stripped_dark_oak_log", "stripped_mangrove_log", "potted_brown_mushroom");
+            add(s, "Cinza", "gray_glazed_terracotta", "light_gray_glazed_terracotta",
+                    "gray_candle", "light_gray_candle", "gray_banner", "light_gray_banner",
+                    "gray_bed", "light_gray_bed", "gray_shulker_box", "light_gray_shulker_box",
+                    "smooth_stone", "smooth_stone_slab", "stone_slab", "stone_stairs",
+                    "stone_brick_slab", "stone_brick_stairs", "cobblestone_slab", "cobblestone_stairs",
+                    "cobblestone_wall", "gravel", "heavy_weighted_pressure_plate", "chain");
+            add(s, "Preto", "black_glazed_terracotta", "black_candle", "black_banner", "black_bed",
+                    "black_shulker_box", "obsidian", "crying_obsidian", "basalt", "polished_basalt",
+                    "smooth_basalt", "blackstone_slab", "blackstone_stairs", "blackstone_wall",
+                    "polished_blackstone_slab", "polished_blackstone_stairs", "polished_blackstone_wall",
+                    "polished_blackstone_brick_slab", "polished_blackstone_brick_stairs",
+                    "polished_blackstone_brick_wall", "respawn_anchor", "ancient_debris");
+            add(s, "Laranja", "orange_glazed_terracotta", "orange_candle", "orange_banner",
+                    "orange_bed", "orange_shulker_box", "honeycomb_block", "honey_block",
+                    "copper_ore", "deepslate_copper_ore", "weathered_copper", "waxed_weathered_copper",
+                    "waxed_weathered_copper_block", "exposed_cut_copper", "weathered_cut_copper",
+                    "waxed_exposed_copper", "waxed_exposed_cut_copper", "pumpkin_stem");
+            add(s, "Roxo", "purple_glazed_terracotta", "purple_candle", "purple_banner",
+                    "purple_bed", "purple_shulker_box", "chorus_flower", "chorus_plant",
+                    "amethyst_block", "budding_amethyst", "large_amethyst_bud", "medium_amethyst_bud",
+                    "small_amethyst_bud", "amethyst_cluster", "purpur_slab", "purpur_stairs",
+                    "purpur_pillar", "dragon_head");
+            add(s, "Bege", "birch_sapling", "birch_pressure_plate", "birch_button", "birch_door",
+                    "birch_trapdoor", "birch_fence", "birch_fence_gate", "birch_sign",
+                    "birch_hanging_sign", "birch_slab", "birch_stairs", "sandstone_slab",
+                    "sandstone_stairs", "sandstone_wall", "smooth_sandstone_slab",
+                    "cut_sandstone_slab", "end_stone_brick_slab", "end_stone_brick_stairs");
+            add(s, "Azul Bebê", "light_blue_glazed_terracotta", "light_blue_candle",
+                    "light_blue_banner", "light_blue_bed", "light_blue_shulker_box",
+                    "blue_orchid", "ice", "packed_ice", "blue_ice", "frosted_ice",
+                    "dead_tube_coral_block", "dead_tube_coral", "dead_tube_coral_fan");
+            add(s, "Azul Escuro", "blue_glazed_terracotta", "blue_candle", "blue_banner",
+                    "blue_bed", "blue_shulker_box", "lapis_ore", "deepslate_lapis_ore",
+                    "dark_prismarine", "warped_wart_block", "tube_coral_block", "tube_coral");
+            add(s, "Magenta", "magenta_glazed_terracotta", "magenta_candle", "magenta_banner",
+                    "magenta_bed", "magenta_shulker_box", "allium", "lilac", "purple_tulip",
+                    "spore_blossom", "crying_obsidian");
+            add(s, "Coral", "coral_block", "dead_brain_coral_block", "brain_coral_block",
+                    "brain_coral_fan", "fire_coral_block", "fire_coral_fan", "horn_coral_block",
+                    "horn_coral_fan", "red_sand", "red_sandstone", "pink_petals");
+            add(s, "Turquesa", "warped_nylium", "warped_fungus", "warped_roots",
+                    "warped_stem", "stripped_warped_stem", "warped_hyphae", "stripped_warped_hyphae",
+                    "warped_fence", "warped_fence_gate", "warped_door", "warped_trapdoor",
+                    "warped_sign", "warped_hanging_sign", "warped_button", "warped_pressure_plate",
+                    "warped_slab", "warped_stairs", "prismarine_slab", "prismarine_stairs",
+                    "dark_prismarine_slab", "dark_prismarine_stairs", "sea_pickle", "water");
             return s;
+        }
+
+        private static void add(Settings settings, String color, String... paths) {
+            ColorRule rule = settings.colors.get(color);
+            if (rule == null) return;
+            if (rule.blocks == null) rule.blocks = new ArrayList<>();
+            for (String path : paths) {
+                String id = path.startsWith("minecraft:") ? path : "minecraft:" + path.trim();
+                if (!rule.blocks.contains(id)) rule.blocks.add(id);
+            }
         }
 
         private static ColorRule rule(float r, float g, float b, String... paths) {
