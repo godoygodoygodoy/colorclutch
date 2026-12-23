@@ -25,7 +25,7 @@ Use Java 25 and Gradle 9.2.1 or newer:
 
     gradle build
 
-The distributable mod is generated in build/libs/. The sources JAR is not the file to install. GitHub Actions builds on pushes and pull requests and uploads the JAR as a workflow artifact.
+The distributable mod is generated in build/libs/. The sources JAR is not the file to install. GitHub Actions is configured to build on pushes and pull requests and upload the JAR as a workflow artifact. If no run appears automatically, open the Actions tab and use the Build Color Clutch workflow's Run workflow control.
 
 ## Install
 
@@ -34,7 +34,7 @@ The distributable mod is generated in build/libs/. The sources JAR is not the fi
 3. Start a world or server.
 4. Run /colorclutch reload once. The mod creates config/colorclutch.json in the server directory.
 
-For multiplayer, install Fabric API and this mod on the server. Players should also install the mod to receive the matching client experience and effects.
+For multiplayer, install Fabric Loader, Fabric API, and this mod on the server. The challenge state, BossBar, action-bar messages, sounds, and particles are sent through vanilla server features; clients do not need the mod installed.
 
 ## Commands
 
