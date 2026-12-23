@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.nbt.CompoundTag;
-import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -203,8 +202,7 @@ public final class ColorClutchManager {
         if (!ColorClutchConfig.current.particles) return;
         ColorClutchConfig.ColorRule rule = ColorClutchConfig.current.colors.get(color);
         if (rule == null) return;
-        DustParticleOptions dust = new DustParticleOptions(
-                new Vector3f(rule.red, rule.green, rule.blue), 1.0f);
+        DustParticleOptions dust = new DustParticleOptions(rgbColor(color), 1.0f);
         player.serverLevel().sendParticles(dust, player.getX(), player.getY() + 1.0,
                 player.getZ(), 5, 0.45, 0.55, 0.45, 0.02);
     }
