@@ -78,7 +78,7 @@ public final class ColorClutchManager {
 
         phaseTicks++;
         if (phase == Phase.COUNTDOWN) {
-            int remaining = Math.max(0, (ColorClutchConfig.current.countdownSeconds * 20 - phaseTicks) / 20);
+            int remaining = Math.max(0, (ColorClutchConfig.current.countdownSeconds * 20 - phaseTicks + 19) / 20);
             int totalCountdownTicks = ColorClutchConfig.current.countdownSeconds * 20;
             bossBar.setProgress(Math.max(0.0f, 1.0f - (float) phaseTicks / totalCountdownTicks));
             if (phaseTicks % 20 == 0 || phaseTicks == 1) {
