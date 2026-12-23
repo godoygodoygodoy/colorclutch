@@ -10,6 +10,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -51,6 +53,7 @@ public final class ColorClutchManager {
         ticksToNextRound = 0;
         restoreAll(server);
         hideBossBar();
+        clearTitles(server);
         broadcast(server, "Color Clutch encerrado. O mapa foi restaurado.");
     }
 
@@ -77,15 +80,14 @@ public final class ColorClutchManager {
 
         phaseTicks++;
         if (phase == Phase.COUNTDOWN) {
-            int remaining = Math.max(0, (ColorClutchConfig.current.countdownSeconds * 20 - phaseTicks + 19) / 20);
             int totalCountdownTicks = ColorClutchConfig.current.countdownSeconds * 20;
+            int remaining = Math.max(0, (totalCountdownTicks - phaseTicks + 19) / 20);
             bossBar.setProgress(Math.max(0.0f, 1.0f - (float) phaseTicks / totalCountdownTicks));
             if (phaseTicks % 20 == 0 || phaseTicks == 1) {
                 int color = rgbColor(selectedColor);
                 bossBar.setName(Component.literal("Color Clutch • " + selectedColor + " • " + remaining + "s"));
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    player.sendSystemMessage(Component.literal("✦ " + selectedColor + "  •  " + remaining + "s")
-                            .withStyle(style -> style.withColor(color)), true);
+                    if (remaining <= 15) showCenterCountdown(player, remaining, color);
                     if (remaining <= 3) {
                         playConfiguredSound(player, ColorClutchConfig.current.alertSound, 0.8f, 1.0f + (3 - remaining) * 0.18f);
                     } else {
@@ -94,12 +96,13 @@ public final class ColorClutchManager {
                     emitColorParticle(player, selectedColor);
                 }
             }
-            if (phaseTicks >= ColorClutchConfig.current.countdownSeconds * 20) {
+            if (phaseTicks >= totalCountdownTicks) {
                 clearUnsafeBlocks(server);
                 phase = Phase.CLEARED;
                 phaseTicks = 0;
                 bossBar.setName(Component.literal("CLUTCH! • " + selectedColor));
                 bossBar.setProgress(1.0f);
+                clearTitles(server);
                 broadcast(server, "CLUTCH! Apenas blocos " + selectedColor + " permaneceram.");
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                     playConfiguredSound(player, ColorClutchConfig.current.clearSound, 0.7f, 1.25f);
@@ -109,6 +112,7 @@ public final class ColorClutchManager {
                 && phaseTicks >= ColorClutchConfig.current.restoreDelaySeconds * 20) {
             restoreAll(server);
             hideBossBar();
+            clearTitles(server);
             phase = Phase.IDLE;
             phaseTicks = 0;
             broadcast(server, "Mapa restaurado. Prepare-se para a próxima cor.");
@@ -124,10 +128,34 @@ public final class ColorClutchManager {
         phase = Phase.COUNTDOWN;
         phaseTicks = 0;
         bossBar.setName(Component.literal("Color Clutch • " + color));
+        bossBar.setColor(bossBarColor(color));
         bossBar.setProgress(1.0f);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) bossBar.addPlayer(player);
         bossBar.setVisible(true);
         broadcast(server, "A próxima cor é... prepare-se!");
+    }
+
+    private static BossEvent.BossBarColor bossBarColor(String color) {
+        String normalized = color.toLowerCase(Locale.ROOT);
+        if (normalized.contains("vermelho")) return BossEvent.BossBarColor.RED;
+        if (normalized.contains("verde")) return BossEvent.BossBarColor.GREEN;
+        if (normalized.contains("azul") || normalized.contains("ciano")) return BossEvent.BossBarColor.BLUE;
+        if (normalized.contains("amarelo") || normalized.contains("laranja")) return BossEvent.BossBarColor.YELLOW;
+        if (normalized.contains("rosa")) return BossEvent.BossBarColor.PINK;
+        if (normalized.contains("roxo")) return BossEvent.BossBarColor.PURPLE;
+        return BossEvent.BossBarColor.WHITE;
+    }
+
+    private static void showCenterCountdown(ServerPlayer player, int remaining, int rgb) {
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(0, 22, 0));
+        player.connection.send(new ClientboundSetTitleTextPacket(
+                Component.literal(Integer.toString(remaining)).withStyle(style -> style.withColor(rgb))));
+    }
+
+    private static void clearTitles(MinecraftServer server) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundClearTitlesPacket(false));
+        }
     }
 
     private static void clearUnsafeBlocks(MinecraftServer server) {
@@ -215,6 +243,6 @@ public final class ColorClutchManager {
         if (rule == null) return;
         DustParticleOptions dust = new DustParticleOptions(rgbColor(color), 1.0f);
         player.level().sendParticles(dust, player.getX(), player.getY() + 1.0,
-                player.getZ(), 5, 0.45, 0.55, 0.45, 0.02);
+                player.getZ(), ColorClutchConfig.current.particleCount, 0.55, 0.65, 0.55, 0.025);
     }
 }
