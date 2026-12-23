@@ -37,6 +37,7 @@ public final class ColorClutchManager {
     public static void start(MinecraftServer server) {
         ColorClutchConfig.reload(server);
         restoreAll(server);
+        hideBossBar();
         running = true;
         phase = Phase.IDLE;
         ticksToNextRound = ColorClutchConfig.current.intervalSeconds * 20;
